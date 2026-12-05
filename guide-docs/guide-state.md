@@ -1,7 +1,7 @@
 # Module 2 Guide State
 
-**Current stage:** Finish (Deploy)
+**Current stage:** Complete
 
-**Stages completed:** Requirements (approved), Execution Plan (approved), Code Generation Plan (approved), Code and Test Run (complete)
+**Stages completed:** Requirements (approved), Execution Plan (approved), Code Generation Plan (approved), Code and Test Run (complete), Finish (committed)
 
-**Next step:** Complete audit trail, check for keys, stage and commit
+**Module 2 finished:** Commit fdb299c "Module 2: answers from the handbook"

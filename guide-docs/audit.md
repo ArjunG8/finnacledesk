@@ -153,3 +153,25 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 ✅ check.py passes all 8 checks
 
 **Next:** Stage files, check for keys, and commit.
+
+## Commit, 2026-12-05T17:12:07Z
+
+**Key check result:** No keys found in staged files (command returned no matches)
+
+**Staged files:**
+- build_index.py
+- guide-docs/audit.md
+- guide-docs/build/plans/code-generation-plan.md
+- guide-docs/build/test-report.md
+- guide-docs/discover/plans/execution-plan.md
+- guide-docs/discover/requirements/requirement-verification-questions.md
+- guide-docs/discover/requirements/requirements.md
+- guide-docs/guide-state.md
+- handbook_search.py
+
+**Commit:** fdb299c "Module 2: answers from the handbook"
+- 9 files changed, 735 insertions(+), 3 deletions(-)
+
+**Working directory:** Clean (no uncommitted changes to tracked files)
+
+**Module 2 complete.**
