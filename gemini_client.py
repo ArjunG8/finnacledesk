@@ -49,4 +49,50 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    start_time = time.time()
+    
+    # Retry with tenacity
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _make_call():
+        # Create client
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        
+        # Build config
+        config = types.GenerateContentConfig(system_instruction=system_instruction)
+        
+        # Make API call
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=config
+        )
+        
+        # Extract text
+        reply_text = response.text if hasattr(response, "text") else ""
+        
+        # Extract token counts
+        usage = response.usage_metadata
+        input_tokens = usage.prompt_token_count
+        output_tokens = usage.candidates_token_count
+        total_tokens = usage.total_token_count
+        
+        return reply_text, input_tokens, output_tokens, total_tokens
+    
+    try:
+        reply_text, input_tokens, output_tokens, total_tokens = _make_call()
+        
+        # Calculate duration
+        duration = time.time() - start_time
+        
+        # Return result
+        return {
+            "reply": reply_text,
+            "usage_metadata": {
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "total_tokens": total_tokens
+            },
+            "duration": duration
+        }
+    except Exception:
+        raise GeminiAPIError("Gemini API call failed after 3 attempts")
