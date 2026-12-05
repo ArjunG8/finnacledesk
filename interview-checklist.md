@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2.We can check that the AI's answer is correct or not using confidence meter or the match meter that shows how many percentage does the AI found its answer in the handbook.
 3.
-4.
+4.API Failures: In main.py, I added error handling so that if chat processing fails, the user gets a friendly error message instead of the application crashing. The 3 retries with exponential backoff are not visible in this file.
 5.
-6.
-7.
+6.Data Structures: I used vectors for semantic search, sets for fast duplicate and rule-ID checks, and a state machine to manage claim approvals and rejections.
+7.The total cost depends on input and output tokens,output tokens generally costs more than input tokens...for eg: total tokens used for one answer is 812 and time taken is 7.3 s.
 8.
