@@ -42,4 +42,4 @@ For each question, write two or three sentences in your own words, with one real
 5.The model gets the handbook text, expense claims, and employee data—all synthetic, never real customer data. API keys stay in .env and never reach the model. The employee identity (asker_id) comes from the system's session context, never from the message the model sees, so the model cannot request another employee's data.
 6.Data Structures: I used vectors for semantic search, sets for fast duplicate and rule-ID checks, and a state machine to manage claim approvals and rejections.
 7.The total cost depends on input and output tokens,output tokens generally costs more than input tokens...for eg: total tokens used for one answer is 812 and time taken is 7.3 s.
-8.
+8.Built get_my_expense_claims in Module 3a following G.U.I.D.E. (requirements → execution plan → code generation → implementation → tests), tracked in guide-docs/ with full audit trail and all stages documented; guide-history/ holds earlier modules, commits are in Git, and I accepted all of Kiro's recommendations because they fit the small-dataset, stateless-tool design correctly.
