@@ -37,7 +37,7 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2.We can check that the AI's answer is correct or not using confidence meter or the match meter that shows how many percentage does the AI found its answer in the handbook.
-3.
+3.The agent cannot independently approve claims or access another employee's information. I enforce restrictions through employee-ID validation, a 4-tool-call limit, and a manager approval workflow before claims are finalized.
 4.API Failures: In main.py, I added error handling so that if chat processing fails, the user gets a friendly error message instead of the application crashing. The 3 retries with exponential backoff are not visible in this file.
 5.
 6.Data Structures: I used vectors for semantic search, sets for fast duplicate and rule-ID checks, and a state machine to manage claim approvals and rejections.
