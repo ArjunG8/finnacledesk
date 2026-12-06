@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.The architecture has four parts—index.html (UI), main.py (routing), handler.py (session management), and the LangGraph agent (tool orchestration via MCP server)—each with one clear responsibility; I wouldn't add databases or caching yet because the current dataset is small and premature abstraction makes debugging harder.
+1.The architecture has four parts—index.html (UI), main.py (routing), handler.py (session management), and the LangGraph agent (tool orchestration via MCP server)—each with one clear responsibility.
 2.We can check that the AI's answer is correct or not using confidence meter or the match meter that shows how many percentage does the AI found its answer in the handbook.
 3.The agent cannot independently approve claims or access another employee's information. I enforce restrictions through employee-ID validation, a 4-tool-call limit, and a manager approval workflow before claims are finalized.
 4.API Failures: In main.py, I added error handling so that if chat processing fails, the user gets a friendly error message instead of the application crashing. The 3 retries with exponential backoff are not visible in this file.
-5.The model gets the handbook text, expense claims, and employee data—all synthetic, never real customer data. API keys stay in .env and never reach the model. The employee identity (asker_id) comes from the system's session context, never from the message the model sees, so the model cannot request another employee's data.
+5.The model gets the handbook text, expense claims, and employee data—all synthetic. API keys stay in .env and never reach the model. The employee identity asker_id comes from the system's session context, never from the message the model sees, so the model cannot request another employee's data.
 6.Data Structures: I used vectors for semantic search, sets for fast duplicate and rule-ID checks, and a state machine to manage claim approvals and rejections.
 7.The total cost depends on input and output tokens,output tokens generally costs more than input tokens...for eg: total tokens used for one answer is 812 and time taken is 7.3 s.
-8.Built get_my_expense_claims in Module 3a following G.U.I.D.E. (requirements → execution plan → code generation → implementation → tests), tracked in guide-docs/ with full audit trail and all stages documented; guide-history/ holds earlier modules, commits are in Git, and I accepted all of Kiro's recommendations because they fit the small-dataset, stateless-tool design correctly.
+8.Built get_my_expense_claims in Module 3a following G.U.I.D.E., tracked in guide-docs with full audit trail and guide-history holds earlier modules, commits are in Git, and I reviewed and filled my answers.
