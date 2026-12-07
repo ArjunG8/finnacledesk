@@ -7,10 +7,10 @@ all logging goes to standard error. A single print() here breaks the connection.
 import logging
 import sys
 
-# logging.basicConfig(level=logging.INFO, stream=sys.stderr,
-#                     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+logging.basicConfig(level=logging.INFO, stream=sys.stderr,
+                    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
-# if __name__ == "__main__":
-#     from finnacle_mcp_server.server import mcp
+if __name__ == "__main__":
+    from finnacle_mcp_server.server import mcp
 
-#     mcp.run()  # stdio is FastMCP's default transport
+    mcp.run()  # stdio is FastMCP's default transport
