@@ -13,6 +13,7 @@ FinnacleDesk is an AI help desk that answers employee questions about company fi
 ## 🏗️ Architecture
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#fff','primaryTextColor':'#000','primaryBorderColor':'#000','lineColor':'#2c3e50','secondaryColor':'#f4f4f4','tertiaryColor':'#fff','fontFamily':'Arial','fontSize':'14px'}}}%%
 flowchart TB
     subgraph CI_MODULE["<b>CI/CD PIPELINE - Module 6</b>"]
         CI["<b>CI/CD Pipeline</b><br/><br/>.github/workflows/evals.yml<br/><br/>Module 6<br/>14 Eval Scenarios<br/>Replay Mode"]
@@ -108,6 +109,8 @@ flowchart TB
     style APPROVAL_LAYER fill:#f9ebea,stroke:#c0392b,stroke-width:4px,color:#000,font-weight:bold
     style TOOLS_LAYER fill:#ebdef0,stroke:#8e44ad,stroke-width:4px,color:#000,font-weight:bold
     style DATA_LAYER fill:#eaecee,stroke:#566573,stroke-width:4px,color:#000,font-weight:bold
+    
+    linkStyle default stroke:#2c3e50,stroke-width:3px
 ```
 
 ---
