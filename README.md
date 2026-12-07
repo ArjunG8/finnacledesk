@@ -13,25 +13,25 @@ FinnacleDesk is an AI help desk that answers employee questions about company fi
 ## 🏗️ Architecture
 
 ```mermaid
-%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#fff','primaryTextColor':'#000','primaryBorderColor':'#000','lineColor':'#2c3e50','secondaryColor':'#f4f4f4','tertiaryColor':'#fff','fontFamily':'Arial','fontSize':'14px'}}}%%
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#fff','primaryTextColor':'#000','primaryBorderColor':'#000','lineColor':'#2c3e50','secondaryColor':'#f4f4f4','tertiaryColor':'#fff','fontFamily':'Arial','fontSize':'16px'}}}%%
 flowchart TB
-    subgraph CI_MODULE["<b>CI/CD PIPELINE - Module 6</b>"]
+    subgraph CI_MODULE["CI/CD PIPELINE - Module 6"]
         CI["<b>CI/CD Pipeline</b><br/><br/>.github/workflows/evals.yml<br/><br/>Module 6<br/>14 Eval Scenarios<br/>Replay Mode"]
     end
     
-    subgraph UI_LAYER["<b>USER INTERFACE - Module 1</b>"]
+    subgraph UI_LAYER["USER INTERFACE - Module 1"]
         UI["<b>User Interface</b><br/><br/>index.html + main.py<br/>FastAPI + WebSocket<br/><br/>3 retries, exponential backoff"]
     end
     
-    subgraph HANDLER_LAYER["<b>MESSAGE HANDLER - Module 1 & 4</b>"]
+    subgraph HANDLER_LAYER["MESSAGE HANDLER - Module 1 & 4"]
         Handler["<b>Handler</b> - handler.py<br/><br/>1. Employee verification<br/>2. Receipt detection<br/>3. Guard check<br/>4. Agent/Receipt flow<br/>5. Citations + Confidence"]
     end
     
-    subgraph SECURITY_LAYER["<b>SECURITY - Module 3b</b>"]
+    subgraph SECURITY_LAYER["SECURITY - Module 3b"]
         Guard["<b>Security Guard</b><br/><br/>guard.py<br/><br/>Blocks employee ID patterns<br/>BEFORE any AI call<br/><br/>Refusal → 0 AI calls"]
     end
     
-    subgraph AGENT_LAYER["<b>AI AGENT - Module 3b</b>"]
+    subgraph AGENT_LAYER["AI AGENT - Module 3b"]
         Agent["<b>LangGraph Agent</b><br/><br/>agent.py<br/><br/>Max 4 calls limit<br/>Prevents runaway costs"]
         ModelStep["<b>model_step</b><br/>Gemini 2.0 Flash"]
         ToolStep["<b>tool_step</b><br/>Execute tool"]
@@ -43,21 +43,21 @@ flowchart TB
         ToolStep -->|"Limit reached"| AgentEnd
     end
     
-    subgraph RECEIPT_LAYER["<b>RECEIPT PROCESSING - Module 4</b>"]
+    subgraph RECEIPT_LAYER["RECEIPT PROCESSING - Module 4"]
         Receipt["<b>Receipt Flow</b><br/><br/>receipt_flow.py<br/><br/>OCR with Gemini Vision"]
         Decision["<b>Claim Decision</b><br/><br/>claim_decision.py<br/><br/>• Rule-based engine<br/>• Duplicate detection (sets)<br/>• Prompt injection detection<br/>• Auto-approval threshold"]
     end
     
-    subgraph APPROVAL_LAYER["<b>MANAGER APPROVAL - Module 5</b>"]
+    subgraph APPROVAL_LAYER["MANAGER APPROVAL - Module 5"]
         Manager["<b>Approval Workflow</b><br/><br/>links.py + approvals.py<br/><br/>• HMAC-SHA256 signatures<br/>• Exactly-once semantics<br/>• State machine (waiting → final)"]
     end
     
-    subgraph TOOLS_LAYER["<b>TOOLS & SEARCH - Modules 2 & 3a</b>"]
+    subgraph TOOLS_LAYER["TOOLS & SEARCH - Modules 2 & 3a"]
         Search["<b>Handbook Search</b><br/><br/>handbook_search.py<br/>build_index.py<br/><br/>ChromaDB Vector Store<br/>Top-3 retrieval<br/>Rule ID cleanup"]
         MCP["<b>MCP Tools</b><br/><br/>finnacle_mcp_server<br/><br/>get_my_expense_claims<br/>employee_id from context"]
     end
     
-    subgraph DATA_LAYER["<b>DATA & RULES ENGINE</b>"]
+    subgraph DATA_LAYER["DATA & RULES ENGINE"]
         Data[("<b>Data Layer</b><br/><br/>claims.db (SQLite)<br/>rule_card.csv<br/>employees.csv<br/>finance-policy.md")]
     end
     
@@ -100,15 +100,15 @@ flowchart TB
     class Search,MCP toolsStyle
     class Data dataStyle
     
-    style CI_MODULE fill:#d1f2eb,stroke:#16a085,stroke-width:4px,color:#000,font-weight:bold
-    style UI_LAYER fill:#d6eaf8,stroke:#2874a6,stroke-width:4px,color:#000,font-weight:bold
-    style HANDLER_LAYER fill:#e8daef,stroke:#7d3c98,stroke-width:4px,color:#000,font-weight:bold
-    style SECURITY_LAYER fill:#fadbd8,stroke:#cb4335,stroke-width:4px,color:#000,font-weight:bold
-    style AGENT_LAYER fill:#d4efdf,stroke:#229954,stroke-width:4px,color:#000,font-weight:bold
-    style RECEIPT_LAYER fill:#fef5e7,stroke:#d68910,stroke-width:4px,color:#000,font-weight:bold
-    style APPROVAL_LAYER fill:#f9ebea,stroke:#c0392b,stroke-width:4px,color:#000,font-weight:bold
-    style TOOLS_LAYER fill:#ebdef0,stroke:#8e44ad,stroke-width:4px,color:#000,font-weight:bold
-    style DATA_LAYER fill:#eaecee,stroke:#566573,stroke-width:4px,color:#000,font-weight:bold
+    style CI_MODULE fill:#d1f2eb,stroke:#16a085,stroke-width:5px,color:#000
+    style UI_LAYER fill:#d6eaf8,stroke:#2874a6,stroke-width:5px,color:#000
+    style HANDLER_LAYER fill:#e8daef,stroke:#7d3c98,stroke-width:5px,color:#000
+    style SECURITY_LAYER fill:#fadbd8,stroke:#cb4335,stroke-width:5px,color:#000
+    style AGENT_LAYER fill:#d4efdf,stroke:#229954,stroke-width:5px,color:#000
+    style RECEIPT_LAYER fill:#fef5e7,stroke:#d68910,stroke-width:5px,color:#000
+    style APPROVAL_LAYER fill:#f9ebea,stroke:#c0392b,stroke-width:5px,color:#000
+    style TOOLS_LAYER fill:#ebdef0,stroke:#8e44ad,stroke-width:5px,color:#000
+    style DATA_LAYER fill:#eaecee,stroke:#566573,stroke-width:5px,color:#000
     
     linkStyle default stroke:#2c3e50,stroke-width:3px
 ```
