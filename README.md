@@ -13,42 +13,101 @@ FinnacleDesk is an AI help desk that answers employee questions about company fi
 ## 🏗️ Architecture
 
 ```mermaid
-graph TB
-    UI[User Interface<br/>index.html + main.py<br/>FastAPI + WebSocket]
+flowchart TB
+    subgraph CI_MODULE[" "]
+        CI["<b>CI/CD Pipeline</b><br/><br/>.github/workflows/evals.yml<br/><br/>Module 6<br/>14 Eval Scenarios<br/>Replay Mode"]
+    end
     
-    UI --> Handler[Handler - handler.py<br/>1. Employee verification<br/>2. Receipt detection<br/>3. Guard check<br/>4. Agent/Receipt flow<br/>5. Citations]
+    subgraph UI_LAYER["USER INTERFACE - Module 1"]
+        UI["<b>User Interface</b><br/><br/>index.html + main.py<br/>FastAPI + WebSocket<br/><br/>3 retries, exponential backoff"]
+    end
     
-    Handler --> Guard{Security Guard<br/>guard.py<br/>Module 3b}
-    Handler --> Receipt[Receipt Flow<br/>receipt_flow.py<br/>Module 4]
+    subgraph HANDLER_LAYER["MESSAGE HANDLER - Module 1 & 4"]
+        Handler["<b>Handler</b> - handler.py<br/><br/>1. Employee verification<br/>2. Receipt detection<br/>3. Guard check<br/>4. Agent/Receipt flow<br/>5. Citations + Confidence"]
+    end
     
-    Guard -->|Blocks employee IDs| Refuse[Refusal<br/>No AI call]
-    Guard -->|Clean request| Agent[AI Agent<br/>agent.py<br/>LangGraph<br/>Module 3b]
+    subgraph SECURITY_LAYER["SECURITY - Module 3b"]
+        Guard["<b>Security Guard</b><br/><br/>guard.py<br/><br/>Blocks employee ID patterns<br/>BEFORE any AI call<br/><br/>Refusal → 0 AI calls"]
+    end
     
-    Receipt --> OCR[OCR + Vision<br/>Gemini 2.0]
-    OCR --> Decision[Claim Decision<br/>claim_decision.py<br/>Rules + Duplicate Check]
-    Decision --> Manager[Manager Approval<br/>links.py + approvals.py<br/>HMAC-SHA256<br/>Module 5]
+    subgraph AGENT_LAYER["AI AGENT - Module 3b"]
+        Agent["<b>LangGraph Agent</b><br/><br/>agent.py<br/><br/>Max 4 calls limit<br/>Prevents runaway costs"]
+        ModelStep["<b>model_step</b><br/>Gemini 2.0 Flash"]
+        ToolStep["<b>tool_step</b><br/>Execute tool"]
+        
+        Agent --> ModelStep
+        ModelStep -->|"Needs tool"| ToolStep
+        ModelStep -->|"Answer ready"| AgentEnd["END"]
+        ToolStep -->|"Calls < 4"| ModelStep
+        ToolStep -->|"Limit reached"| AgentEnd
+    end
     
-    Agent --> ModelStep{model_step<br/>Gemini 2.0 Flash}
-    ModelStep -->|Needs tool| ToolStep[tool_step]
-    ModelStep -->|Answer ready| End1[END]
-    ToolStep -->|Calls < 4| ModelStep
-    ToolStep -->|Limit reached| End2[END]
+    subgraph RECEIPT_LAYER["RECEIPT PROCESSING - Module 4"]
+        Receipt["<b>Receipt Flow</b><br/><br/>receipt_flow.py<br/><br/>OCR with Gemini Vision"]
+        Decision["<b>Claim Decision</b><br/><br/>claim_decision.py<br/><br/>• Rule-based engine<br/>• Duplicate detection (sets)<br/>• Prompt injection detection<br/>• Auto-approval threshold"]
+    end
     
-    ToolStep --> Search[Handbook Search<br/>ChromaDB Vectors<br/>Module 2]
-    ToolStep --> MCP[MCP Tools<br/>get_my_expense_claims<br/>Module 3a]
+    subgraph APPROVAL_LAYER["MANAGER APPROVAL - Module 5"]
+        Manager["<b>Approval Workflow</b><br/><br/>links.py + approvals.py<br/><br/>• HMAC-SHA256 signatures<br/>• Exactly-once semantics<br/>• State machine (waiting → final)"]
+    end
     
-    Search --> Data[(Data Layer<br/>claims.db<br/>rule_card.csv<br/>finance-policy.md)]
+    subgraph TOOLS_LAYER["TOOLS & SEARCH - Modules 2 & 3a"]
+        Search["<b>Handbook Search</b><br/><br/>handbook_search.py<br/>build_index.py<br/><br/>ChromaDB Vector Store<br/>Top-3 retrieval<br/>Rule ID cleanup"]
+        MCP["<b>MCP Tools</b><br/><br/>finnacle_mcp_server<br/><br/>get_my_expense_claims<br/>employee_id from context"]
+    end
+    
+    subgraph DATA_LAYER["DATA & RULES ENGINE"]
+        Data[("<b>Data Layer</b><br/><br/>claims.db (SQLite)<br/>rule_card.csv<br/>employees.csv<br/>finance-policy.md")]
+    end
+    
+    CI -.->|"Tests on every push"| UI
+    UI --> Handler
+    Handler --> Guard
+    Handler --> Receipt
+    
+    Guard -->|"Clean request"| Agent
+    Guard -->|"Blocked"| GuardRefuse["Refusal"]
+    
+    Receipt --> Decision
+    Decision --> Manager
+    
+    ToolStep --> Search
+    ToolStep --> MCP
+    
+    Search --> Data
     MCP --> Data
     Decision --> Data
     Manager --> Data
     
-    CI[CI/CD Pipeline<br/>.github/workflows<br/>Module 6<br/>14 Eval Scenarios<br/>Replay Mode]
-    CI -.->|Tests on every push| UI
+    classDef ciStyle fill:#95e1d3,stroke:#2d3436,stroke-width:3px,color:#000
+    classDef uiStyle fill:#74b9ff,stroke:#0984e3,stroke-width:3px,color:#000
+    classDef handlerStyle fill:#a29bfe,stroke:#6c5ce7,stroke-width:3px,color:#000
+    classDef securityStyle fill:#ff7675,stroke:#d63031,stroke-width:3px,color:#000
+    classDef agentStyle fill:#55efc4,stroke:#00b894,stroke-width:3px,color:#000
+    classDef receiptStyle fill:#ffeaa7,stroke:#fdcb6e,stroke-width:3px,color:#000
+    classDef approvalStyle fill:#fd79a8,stroke:#e84393,stroke-width:3px,color:#000
+    classDef toolsStyle fill:#a29bfe,stroke:#6c5ce7,stroke-width:3px,color:#000
+    classDef dataStyle fill:#dfe6e9,stroke:#636e72,stroke-width:3px,color:#000
     
-    style Guard fill:#ff6b6b
-    style Agent fill:#4ecdc4
-    style CI fill:#95e1d3
-    style Data fill:#f9ca24
+    class CI ciStyle
+    class UI uiStyle
+    class Handler handlerStyle
+    class Guard,GuardRefuse securityStyle
+    class Agent,ModelStep,ToolStep,AgentEnd agentStyle
+    class Receipt,Decision receiptStyle
+    class Manager approvalStyle
+    class Search,MCP toolsStyle
+    class Data dataStyle
+    
+    style CI_MODULE fill:#e8f8f5,stroke:#95e1d3,stroke-width:2px
+    style UI_LAYER fill:#e3f2fd,stroke:#74b9ff,stroke-width:2px
+    style HANDLER_LAYER fill:#f3e5f5,stroke:#a29bfe,stroke-width:2px
+    style SECURITY_LAYER fill:#ffebee,stroke:#ff7675,stroke-width:2px
+    style AGENT_LAYER fill:#e0f2f1,stroke:#55efc4,stroke-width:2px
+    style RECEIPT_LAYER fill:#fff9e6,stroke:#ffeaa7,stroke-width:2px
+    style APPROVAL_LAYER fill:#fce4ec,stroke:#fd79a8,stroke-width:2px
+    style TOOLS_LAYER fill:#ede7f6,stroke:#a29bfe,stroke-width:2px
+    style DATA_LAYER fill:#eceff1,stroke:#dfe6e9,stroke-width:2px
 ```
 
 ---
