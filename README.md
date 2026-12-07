@@ -12,119 +12,43 @@ FinnacleDesk is an AI help desk that answers employee questions about company fi
 
 ## 🏗️ Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         USER INTERFACE (Module 1)                     │
-│                         index.html + main.py                          │
-│                    (FastAPI server with WebSocket)                    │
-└────────────────────────────────┬──────────────────────────────────────┘
-                                 │
-                                 ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                      HANDLER (Module 1 & 4)                          │
-│                           handler.py                                 │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │ 1. Employee verification (data/employees.csv)                 │  │
-│  │ 2. Receipt flow detection (receipt_flow.py)                   │  │
-│  │ 3. Security guard check (BEFORE AI call)                      │  │
-│  │ 4. Agent invocation OR claim confirmation                     │  │
-│  │ 5. Citation enrichment & confidence scoring                   │  │
-│  └──────────────────────────────────────────────────────────────┘  │
-└────────────────────────────────┬──────────────────────────────────────┘
-                                 │
-                ┌────────────────┴────────────────┐
-                ▼                                 ▼
-┌───────────────────────────────┐  ┌──────────────────────────────────┐
-│   SECURITY GUARD (Module 3b)  │  │   RECEIPT FLOW (Module 4)        │
-│        guard.py               │  │     receipt_flow.py              │
-│                               │  │  claim_decision.py               │
-│ • Blocks other employee IDs   │  │                                  │
-│ • Pattern match BEFORE AI     │  │ • OCR with Gemini Vision         │
-│ • Prevents data leakage       │  │ • Rule-based decision engine     │
-│                               │  │ • Duplicate detection (sets)     │
-│ Refusal → No AI call made     │  │ • Prompt injection detection     │
-└───────────────────────────────┘  │ • Automatic approval threshold   │
-                                   └──────────────────────────────────┘
-                                                │
-                                                ▼
-                                   ┌──────────────────────────────────┐
-                                   │  MANAGER APPROVAL (Module 5)     │
-                                   │       approvals.py               │
-                                   │        links.py                  │
-                                   │                                  │
-                                   │ • HMAC-SHA256 signed links       │
-                                   │ • Exactly-once semantics         │
-                                   │ • State machine (waiting→final)  │
-                                   └──────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────┐
-│                      AI AGENT (Module 3b)                            │
-│                      agent.py + LangGraph                            │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │               ┌─────────────┐                                 │  │
-│  │               │ model_step  │  (Gemini 2.0 Flash)             │  │
-│  │               └──────┬──────┘                                 │  │
-│  │                      │                                        │  │
-│  │              Needs tool? ────No───> END (answer ready)       │  │
-│  │                      │                                        │  │
-│  │                     Yes                                       │  │
-│  │                      ▼                                        │  │
-│  │               ┌─────────────┐                                 │  │
-│  │               │  tool_step  │                                 │  │
-│  │               └──────┬──────┘                                 │  │
-│  │                      │                                        │  │
-│  │              Calls < 4? ────No───> END (limit reached)       │  │
-│  │                      │                                        │  │
-│  │                     Yes                                       │  │
-│  │                      │                                        │  │
-│  │                      └─────> (loop back to model_step)       │  │
-│  │                                                               │  │
-│  │  Max 4 AI calls: prevents runaway costs                      │  │
-│  └──────────────────────────────────────────────────────────────┘  │
-└────────────────────────────────┬──────────────────────────────────────┘
-                                 │
-                ┌────────────────┴────────────────┐
-                ▼                                 ▼
-┌───────────────────────────────┐  ┌──────────────────────────────────┐
-│  HANDBOOK SEARCH (Module 2)   │  │   MCP TOOLS (Module 3a)          │
-│    build_index.py             │  │   finnacle_mcp_server/           │
-│    handbook_search.py         │  │                                  │
-│                               │  │ • get_my_expense_claims          │
-│ • ChromaDB vector store       │  │   (employee_id from context)     │
-│ • Semantic similarity search  │  │ • No direct ID input allowed     │
-│ • Top-3 retrieval             │  │ • MCP protocol via stdio         │
-│ • Rule ID extraction          │  │                                  │
-│ • Invented rule cleanup       │  └──────────────────────────────────┘
-└───────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────┐
-│                   DATA LAYER & RULES ENGINE                          │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │ • claims.db (SQLite): expense claims, checks, decisions       │  │
-│  │ • rule_card.csv: decision table (grade → limits)              │  │
-│  │ • employees.csv: staff directory (synthetic data)             │  │
-│  │ • expense_claims.csv: seed data                               │  │
-│  │ • finance-policy.md: handbook (source of truth)               │  │
-│  └──────────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────┐
-│                   CONTINUOUS INTEGRATION (Module 6)                  │
-│                .github/workflows/evals.yml                           │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │ Every push to GitHub runs:                                    │  │
-│  │  1. uv run pytest (all 62 tests)                              │  │
-│  │  2. MODEL_MODE=replay uv run pytest evals                     │  │
-│  │     • 14 scenarios in evals/scenarios.yaml                    │  │
-│  │     • Pre-recorded responses (no API key needed)              │  │
-│  │     • Deterministic: same answers every time                  │  │
-│  │     • Reports: task success, hallucination rate, cost         │  │
-│  │                                                               │  │
-│  │ ✅ Prevents regressions                                        │  │
-│  │ ✅ Catches hallucinations (rule ID inventions)                 │  │
-│  │ ✅ Verifies security (prompt injection blocked)                │  │
-│  └──────────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TB
+    UI[User Interface<br/>index.html + main.py<br/>FastAPI + WebSocket]
+    
+    UI --> Handler[Handler - handler.py<br/>1. Employee verification<br/>2. Receipt detection<br/>3. Guard check<br/>4. Agent/Receipt flow<br/>5. Citations]
+    
+    Handler --> Guard{Security Guard<br/>guard.py<br/>Module 3b}
+    Handler --> Receipt[Receipt Flow<br/>receipt_flow.py<br/>Module 4]
+    
+    Guard -->|Blocks employee IDs| Refuse[Refusal<br/>No AI call]
+    Guard -->|Clean request| Agent[AI Agent<br/>agent.py<br/>LangGraph<br/>Module 3b]
+    
+    Receipt --> OCR[OCR + Vision<br/>Gemini 2.0]
+    OCR --> Decision[Claim Decision<br/>claim_decision.py<br/>Rules + Duplicate Check]
+    Decision --> Manager[Manager Approval<br/>links.py + approvals.py<br/>HMAC-SHA256<br/>Module 5]
+    
+    Agent --> ModelStep{model_step<br/>Gemini 2.0 Flash}
+    ModelStep -->|Needs tool| ToolStep[tool_step]
+    ModelStep -->|Answer ready| End1[END]
+    ToolStep -->|Calls < 4| ModelStep
+    ToolStep -->|Limit reached| End2[END]
+    
+    ToolStep --> Search[Handbook Search<br/>ChromaDB Vectors<br/>Module 2]
+    ToolStep --> MCP[MCP Tools<br/>get_my_expense_claims<br/>Module 3a]
+    
+    Search --> Data[(Data Layer<br/>claims.db<br/>rule_card.csv<br/>finance-policy.md)]
+    MCP --> Data
+    Decision --> Data
+    Manager --> Data
+    
+    CI[CI/CD Pipeline<br/>.github/workflows<br/>Module 6<br/>14 Eval Scenarios<br/>Replay Mode]
+    CI -.->|Tests on every push| UI
+    
+    style Guard fill:#ff6b6b
+    style Agent fill:#4ecdc4
+    style CI fill:#95e1d3
+    style Data fill:#f9ca24
 ```
 
 ---
